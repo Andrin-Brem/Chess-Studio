@@ -1,0 +1,5 @@
+{
+  "extensionName": { "message": "Chess Studio – lokale Schachanalyse" },
+  "extensionDescription": { "message": "Analysiere beendete Schachpartien lokal mit Stockfish und erstelle Zugbilder oder Videos." },
+  "actionTitle": { "message": "Chess Studio öffnen" }
+}

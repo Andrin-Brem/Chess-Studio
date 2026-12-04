@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chess Studio V3 · 50 Effekte</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header class="page-header">
+      <div class="eyebrow">CHESS STUDIO V3 · LOKAL</div>
+      <h1>Chess Studio <span class="version-mark">V3</span></h1>
+      <p>Private Analyse und ein eigener Edit-Modus mit steuerbaren Brett- und Zugeffekten.</p>
+    </header>
+    <nav class="workspace-switch" aria-label="Arbeitsmodus">
+      <button id="analysis-mode-button" class="workspace-tab active" type="button">Analyse</button>
+      <button id="edit-mode-button" class="workspace-tab" type="button" disabled>✦ Edit Studio <span>50 Effekte</span></button>
+    </nav>
+    <section id="import-panel" class="import-panel">
+      <label for="pgn">Partie-PGN</label>
+      <textarea id="pgn" spellcheck="false" placeholder='[Event "Casual Game"]&#10;...&#10;1. e4 e5 2. Nf3 Nc6 ... 1-0'></textarea>
+      <div class="controls">
+        <button id="analyze" class="primary" type="button">Lokal analysieren</button>
+        <button id="stop" class="secondary" type="button" disabled>Stoppen</button>
+        <label class="quality-label" for="depth">Qualität</label>
+        <select id="depth" aria-label="Analysetiefe"><option value="12">Schnell · 12</option><option value="14" selected>Genau · 14</option><option value="17">Sehr genau · 17</option></select>
+        <span id="status" role="status">Bereit</span>
+      </div>
+      <div class="progress-wrap"><div id="progress"></div></div>
+    </section>
+    <section id="results" aria-live="polite"></section>
+    <section id="edit-studio" class="edit-studio" hidden>
+      <div class="studio-heading">
+        <div><div class="eyebrow">EDIT STUDIO · LOKAL</div><h2>Deine Szene</h2><p>Stelle Bewegung, Figuren, Farben und Effekte ein. Änderungen siehst du direkt am Brett.</p></div>
+        <div class="studio-heading-actions"><button id="preview-current-move" class="secondary" type="button">▶ Zugvorschau</button><button id="export-frame" class="secondary" type="button">PNG speichern</button><button id="export-video" class="primary" type="button">Video erstellen</button></div>
+      </div>
+      <div class="studio-layout">
+        <div class="studio-preview-shell">
+          <div class="preview-topline"><span>VORSCHAU <small id="preview-hint">Ein Effekt ändern und direkt testen</small></span><span id="active-effect-count">0 / 50 aktiv</span></div>
+          <div id="studio-preview" class="studio-preview" data-motion="slide" data-palette="ocean" data-piece-style="rounded" data-frame="square">
+            <div id="edit-title-overlay" class="edit-overlay edit-title-overlay">PARTIE ANALYSE</div>
+            <div id="edit-lower-overlay" class="edit-overlay edit-lower-overlay"></div>
+            <div id="edit-move-overlay" class="edit-overlay edit-move-overlay"></div>
+            <div id="edit-eval-overlay" class="edit-overlay edit-eval-overlay"></div>
+            <div class="edit-overlay edit-watermark-overlay">LOCAL CHESS STUDIO</div>
+            <div class="edit-overlay edit-progress-overlay"><span id="edit-progress-fill"></span></div>
+            <div class="edit-overlay edit-light-leak"></div>
+          </div>
+        </div>
+        <aside class="studio-controls">
+          <section class="studio-control-card">
+            <div class="control-card-heading">Bewegung & Bildformat</div>
+            <label for="motion-style">Bewegungsstil</label>
+            <select id="motion-style"><option value="slide">Gleitend</option><option value="arc">Bogenflug</option><option value="bounce">Federnd</option><option value="spin">Drehung</option><option value="flip">Flip</option><option value="warp">Warp</option><option value="fade">Einblenden</option></select>
+            <label for="rotation-style">Drehung</label>
+            <select id="rotation-style"><option value="0">Keine</option><option value="90">90°</option><option value="180">180°</option><option value="360">360°</option><option value="720">720°</option><option value="random">Zufällig</option></select>
+            <label for="move-duration">Bewegungsdauer <output id="duration-label">430 ms</output></label>
+            <input id="move-duration" type="range" min="120" max="1600" step="20" value="430">
+            <label for="piece-style">Figurenstil</label>
+            <select id="piece-style"><option value="rounded">Classic Ivory & Ebony</option><option value="classic">Turnier-Staunton</option><option value="wood">Walnuss & Ahorn</option><option value="marble">Marmor</option><option value="glass">Kristall</option><option value="gold">Onyx mit Goldkante</option><option value="flat">Minimal</option></select>
+            <label for="board-palette">Brettfarben</label>
+            <select id="board-palette"><option value="ocean">Turnier-Grün</option><option value="forest">Moosgrün</option><option value="violet">Schiefer</option><option value="sand">Walnuss</option><option value="classic">Classic Chess</option><option value="blue">Mitternachtsblau</option><option value="rose">Rosé-Marmor</option><option value="mono">Schwarzweiß</option></select>
+            <label for="frame-format">Edit-Format</label>
+            <select id="frame-format"><option value="wide">Querformat · 16:9</option><option value="vertical">Hochformat · 9:16</option><option value="square" selected>Quadrat · 1:1</option></select>
+          </section>
+          <section class="studio-control-card export-card">
+            <div class="control-card-heading">Video-Export <span>nur Schachbrett</span></div>
+            <label for="export-scope">Inhalt</label>
+            <select id="export-scope"><option value="move">Ausgewählter Zug</option><option value="game">Ganzes Spiel</option></select>
+            <label for="export-motion-duration">Zugbewegung <output id="export-duration-label">600 ms</output></label>
+            <input id="export-motion-duration" type="range" min="250" max="1400" step="50" value="600">
+            <div class="export-actions"><button id="cancel-video-export" class="secondary" type="button" hidden>Export stoppen</button><span id="video-export-status" role="status">WebM · lokal erstellt</span></div>
+            <div class="video-progress-track"><span id="video-export-progress"></span></div>
+          </section>
+          <section class="studio-control-card effect-manager">
+            <div class="control-card-heading">Effekte <span>50</span></div>
+            <div class="effect-presets"><button id="preset-clean" type="button">Clean</button><button id="preset-cinematic" type="button">Cinema</button><button id="preset-brilliant" type="button">Brillant</button></div><div class="effect-actions"><button id="effects-all-on" type="button">Alle an</button><button id="effects-all-off" type="button">Alle aus</button><button id="effects-reset" type="button">Standard</button></div>
+            <label class="effect-search-label" for="effect-search">Effekt suchen</label>
+            <input id="effect-search" type="search" placeholder="z. B. Brillant, Glow, Zoom …">
+            <div id="effect-groups" class="effect-groups"></div>
+          </section>
+        </aside>
+      </div>
+      <p class="studio-footnote">PNG und WebM werden nur aus dem Schachbrett direkt in diesem Browser erstellt. Ein Zugclip oder das ganze analysierte Spiel lässt sich herunterladen; es werden keine Daten hochgeladen.</p>
+    </section>
+    <details>
+      <summary>PGN von Chess.com holen</summary>
+      <ol>
+        <li>Warte, bis die Partie beendet ist, und verlasse das Live-Brett.</li>
+        <li>Öffne bei der beendeten Partie das Teilen- oder Download-Menü und kopiere/lade die PGN herunter.</li>
+        <li>Füge sie oben ein. Sie muss ein Ergebnis enthalten: <code>1-0</code>, <code>0-1</code> oder <code>1/2-1/2</code> am Ende der Zugliste oder im Kopfbereich <code>[Result "..."]</code>.</li>
+      </ol>
+      <p>Der Knopf auf Chess.com öffnet nur dieses Fenster. Er liest keine Züge von der Seite aus. Falls er fehlt, öffne die Erweiterung über die Chrome-Symbolleiste.</p>
+    </details>
+    <footer class="site-footer"><span>Stockfish 19 lite · Analyse und Effekte lokal</span><span>© 2026 Andrin Brem · Unabhängiges Projekt, nicht mit Chess.com verbunden</span></footer>
+  </main>
+  <script src="analyze.js"></script>
+</body>
+</html>
+
